@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 3: WebGL y Three.js | Code & Play</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Import Map para Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        #scene-container {
+            width: 100%;
+            height: 600px;
+            /* Más alto para mejor apreciación */
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 2rem 0;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .concept-card {
+            background: #fff;
+            padding: 1.5rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+        }
+
+        .concept-card h4 {
+            color: #2563EB;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="module1.html">1. Física 2D</a></li>
+                    <li><a href="module2.html">2. Dashboards</a></li>
+                    <li><a href="module3.html" class="active">3. WebGL 3D</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Hora 3: El Espacio 3D (WebGL)</h1>
+        <p class="subtitle">De píxeles planos a mundos virtuales. Una introducción técnica a Three.js.</p>
+
+        <!-- SECCIÓN 1: CONCEPTOS FUNDAMENTALES -->
+        <section style="margin-top: 3rem;">
+            <h2>1. La Trinidad de Three.js</h2>
+            <p>Para renderizar cualquier cosa en 3D, necesitamos obligatoriamente tres elementos. Si falta uno, la
+                pantalla se queda negra.</p>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h4>1. La Escena (Scene)</h4>
+                    <p>Es el "Universo". El contenedor donde colocamos objetos, luces y cámaras. Coordenadas (0,0,0) al
+                        centro.</p>
+                    <code>const scene = new THREE.Scene();</code>
+                </div>
+                <div class="concept-card">
+                    <h4>2. La Cámara (Camera)</h4>
+                    <p>Es el "Ojo". Define qué parte del universo vemos. Usualmente usamos
+                        <code>PerspectiveCamera</code> para simular el ojo humano (cosas lejos se ven pequeñas).</p>
+                </div>
+                <div class="concept-card">
+                    <h4>3. El Renderizador (Renderer)</h4>
+                    <p>Es el "Pintor". Toma la Escena y la Cámara, calcula las matemáticas y dibuja la imagen final en
+                        un <code>&lt;canvas&gt;</code> 60 veces por segundo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: SHOWCASE -->
+        <section id="solar-system">
+            <h2>2. Showcase: Sistema Solar Interactivo</h2>
+            <p>Este ejemplo demuestra <strong>Jerarquía (Scene Graph)</strong>, <strong>Materiales</strong> y
+                <strong>Luces</strong>.</p>
+            <p><em>Interactúa: Click + Arrastrar para rotar. Rueda para zoom.</em></p>
+
+            <div id="scene-container">
+                <div
+                    style="position: absolute; bottom: 20px; left: 20px; color: rgba(255,255,255,0.7); font-size: 0.9rem; pointer-events: none;">
+                    Líneas Rojas = Eje X | Verdes = Eje Y | Azules = Eje Z
+                </div>
+            </div>
+
+            <!-- EXPLICACIÓN TÉCNICA -->
+            <div style="margin-top: 2rem;">
+                <h3>🔍 Anatomía del Código</h3>
+
+                <div class="card" style="background: #111827; border: 1px solid #374151;">
+                    <h3 style="color: #60A5FA;">A. El Grafo de Escena (Hierarchy)</h3>
+                    <p style="color: #D1D5DB;">En 3D, movemos grupos de objetos. Si rotamos el Sol, la Tierra (su hija)
+                        debería rotar con él. Pero la Tierra tiene su propia velocidad. ¿Cómo soluciona eso el código?
+                    </p>
+
+                    <pre><code class="language-javascript">// 1. Creamos un "Pivot" invisible en el centro del Sol
+const earthPivot = new THREE.Object3D();
+sun.add(earthPivot); 
+
+// 2. Agregamos la Tierra al Pivot (no al Sol directo)
+earthPivot.add(earth);
+earth.position.x = 10; // Desplazamos la tierra 10 unidades
+
+// 3. En el Loop de Animación:
+earthPivot.rotation.y += 0.01; // Orbita alrededor del sol
+earth.rotation.y += 0.02;      // Rotación sobre su propio eje</code></pre>
+                </div>
+
+                <div class="card" style="background: #1F2937; border: 1px solid #374151; margin-top: 1rem;">
+                    <h3 style="color: #34D399;">B. Materiales: ¿Cómo reacciona la luz?</h3>
+                    <ul style="color: #D1D5DB; margin-left: 1.5rem; margin-top: 1rem;">
+                        <li><strong>MeshBasicMaterial</strong>: No le afecta la luz. Se ve igual siempre. <em>(Usado en
+                                el Sol)</em>.</li>
+                        <li><strong>MeshStandardMaterial</strong>: Reacciona a la luz. Tiene propiedades físicas como
+                            <code>roughness</code> (rugosidad) y <code>metalness</code>. <em>(Usado en la
+                                Tierra/Luna)</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ACTIVIDAD E INVESTIGACIÓN -->
+        <section id="research" style="margin-top: 4rem; padding-bottom: 4rem;">
+            <h2>3. Siguientes Pasos</h2>
+            <p>El 3D en la web es una carrera profesional en sí misma (Creative Coding).</p>
+
+            <div class="card" style="border-left: 5px solid #8B5CF6;">
+                <h3>🚀 Actividad: Cazadores de Demos</h3>
+                <p>1. Entra a <a href="https://threejs.org/examples" target="_blank"
+                        style="text-decoration: underline;">threejs.org/examples</a>.</p>
+                <p>2. Busca ejemplos con palabras clave: <code>ocean</code>, <code>physics</code>, <code>shader</code>.
+                </p>
+                <p>3. <strong>Reto mental:</strong> Intenta identificar dónde está la cámara y dónde están las luces en
+                    ese ejemplo.</p>
+            </div>
+
+            <h4>Recursos Recomendados:</h4>
+            <ul>
+                <li><a href="https://threejs-journey.com/" target="_blank">Three.js Journey (Curso de Bruno Simon)</a> -
+                    El estándar de oro.</li>
+                <li><a href="https://discoverthreejs.com/" target="_blank">Discover Three.js</a> - Libro gratuito
+                    excelente.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script type="module" src="js/solar_system.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Maestra: Gráficos Web | Interfaces y Multimedia</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Fira+Code:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .concept-section {
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .concept-section:last-child {
+            border-bottom: none;
+        }
+
+        .diagram {
+            font-family: 'Fira Code', monospace;
+            line-height: 1.2;
+            background: #F3F4F6;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            color: #374151;
+        }
+
+        .key-concept {
+            background: #EEF2FF;
+            border-left: 4px solid #4F46E5;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .key-concept h4 {
+            color: #4338CA;
+            margin-bottom: 0.5rem;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #E5E7EB;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #374151;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav style="justify-content: space-between; align-items: center; display: flex;">
+                <div style="font-weight: 700; font-size: 1.2rem;">IM_2526_S8</div>
+                <ul>
+                    <li><a href="#intro" class="active">Teoría</a></li>
+                    <li><a href="#canvas-deep">Canvas API</a></li>
+                    <li><a href="#webgl-deep">WebGL</a></li>
+                    <li><a href="#practica" style="color: var(--primary-color);">Ir a Práctica ➜</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1 style="font-size: 3rem; margin-bottom: 1rem;">Interfaces y Multimedia: <br><span
+                    style="color: var(--primary-color);">Guía de Programación Gráfica</span></h1>
+            <p style="font-size: 1.25rem; color: #4B5563; max-width: 800px; margin-bottom: 2rem;">
+                Documentación técnica y práctica sobre <strong>HTML5 Canvas</strong>, <strong>Manipulación
+                    Javascript</strong> y <strong>WebGL</strong>.
+                Esta guía desglosa los conceptos fundamentales requeridos por el sílabo antes de pasar a la
+                implementación.
+            </p>
+            <a href="#practica" class="btn">Saltar a los Ejercicios</a>
+        </section>
+
+        <!-- TEMA 1: EL CANVAS -->
+        <section id="canvas-deep" class="concept-section" style="margin-top: 4rem;">
+            <div style="display: flex; align-items: baseline; gap: 1rem;">
+                <span style="font-size: 3rem; font-weight: 700; color: #E5E7EB;">01</span>
+                <h2>HTML5 Canvas: Gráficos Dinámicos</h2>
+            </div>
+
+            <p>El elemento <code>&lt;canvas&gt;</code> revolucionó la web al permitir renderizado de gráficos
+                rasterizados (mapas de bits) controlados por scripts. A diferencia del DOM, donde cada elemento es un
+                objeto pesado en memoria, Canvas es una sola grilla de píxeles.</p>
+
+            <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                <div>
+                    <h3>El Contexto de Renderizado</h3>
+                    <p>El canvas por sí mismo está vacío. Necesitamos un "contexto" (la herramienta de dibujo). Existen
+                        principalmente dos:</p>
+                    <ul style="margin: 1rem 0 1rem 1.5rem;">
+                        <li><strong>2d</strong>: Para gráficos planos, formas, texto e imágenes.</li>
+                        <li><strong>webgl / webgl2</strong>: Para gráficos 3D acelerados por hardware.</li>
+                    </ul>
+
+                    <div class="key-concept">
+                        <h4>🚩 Coordenadas del Screen Space</h4>
+                        <p>En computación gráfica 2D, el origen <code>(0,0)</code> suele estar en la <strong>esquina
+                                superior izquierda</strong>.</p>
+                        <p><code>X</code> crece hacia la derecha ➡<br><code>Y</code> crece hacia abajo ⬇</p>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="diagram">
+                        (0,0) X ➡
+                        ┌──────────────────────┐
+                        │ P(50, 20) │
+                        Y │ ● │
+                        ⬇ │ │
+                        │ rect(x,y) │
+                        │ │
+                        └──────────────────────┘
+                        Height
+                    </div>
+                    <pre><code class="language-javascript">const canvas = document.getElementById('miCanvas');
+const ctx = canvas.getContext('2d');
+
+// El "Estado" del Canvas
+ctx.fillStyle = 'red';  // Configuro el pincel
+ctx.fillRect(10, 10, 50, 50); // Pinto</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEMA 2: ANIMACIÓN -->
+        <section id="animation-deep" class="concept-section">
+            <div style="display: flex; align-items: baseline; gap: 1rem;">
+                <span style="font-size: 3rem; font-weight: 700; color: #E5E7EB;">02</span>
+                <h2>Manipulación JS: El Game Loop</h2>
+            </div>
+
+            <p>Para crear movimiento, no "movemos" objetos. Creamos una <strong>ilusión óptica</strong>: Borramos todo
+                el canvas y volvemos a dibujar todo en una posición ligeramente diferente, muchas veces por segundo.</p>
+
+            <div style="background: #111827; color: #F3F4F6; padding: 2rem; border-radius: 8px; margin: 2rem 0;">
+                <h3 style="color: #60A5FA; margin-bottom: 1rem;">El Ciclo Sagrado: requestAnimationFrame</h3>
+                <p>Nunca uses <code>setInterval</code> para animaciones. El navegador ofrece una API nativa sincronizada
+                    con la tasa de refresco del monitor (usualmente 60hz).</p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                    <div>
+                        <pre><code class="language-javascript">function loop() {
+    // 1. Limpiar (Borrar frame anterior)
+    ctx.clearRect(0, 0, W, H);
+
+    // 2. Actualizar (Física/Lógica)
+    pelota.x += velocidad;
+
+    // 3. Dibujar (Render)
+    ctx.beginPath();
+    ctx.arc(pelota.x, ...);
+    ctx.fill();
+
+    // 4. Repetir
+    requestAnimationFrame(loop);
+}</code></pre>
+                    </div>
+                    <div style="display: flex; flex-direction: column; justify-content: center;">
+                        <ul style="list-style: none;">
+                            <li style="margin-bottom: 1rem;">🔄 <strong>Limpiar:</strong> Esencial para no dejar
+                                "fantasmas".</li>
+                            <li style="margin-bottom: 1rem;">🧮 <strong>Actualizar:</strong> Aquí vive la lógica
+                                (Gravedad, Colisiones).</li>
+                            <li>🎨 <strong>Dibujar:</strong> Pone los píxeles en pantalla.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEMA 3: WEBGL -->
+        <section id="webgl-deep" class="concept-section">
+            <div style="display: flex; align-items: baseline; gap: 1rem;">
+                <span style="font-size: 3rem; font-weight: 700; color: #E5E7EB;">03</span>
+                <h2>WebGL y Gráficos 3D</h2>
+            </div>
+
+            <p>WebGL (Web Graphics Library) permite al navegador hablar directamente con la <strong>GPU</strong>
+                (Tarjeta de Video). Es extremadamente rápido pero muy verboso de escribir desde cero.</p>
+
+            <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h3>El Concepto de rasterización 3D</h3>
+                    <p>La pantalla es 2D. El trabajo de WebGL es matemáticamente "proyectar" puntos de un mundo 3D a una
+                        pantalla 2D, calculando perspectiva, profundidad (Z-buffer) y color.</p>
+
+                    <h4 style="margin-top: 1.5rem;">¿Por qué Three.js?</h4>
+                    <p>Escribir WebGL puro requiere cientos de líneas para dibujar un triángulo (Shaders, Buffers,
+                        Matrices). <strong>Three.js</strong> abstrae esto en conceptos humanos:</p>
+                    <ul>
+                        <li><strong>Escena:</strong> El mundo.</li>
+                        <li><strong>Cámara:</strong> El punto de vista.</li>
+                        <li><strong>Mesh:</strong> Objeto (Geometría + Material).</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="key-concept" style="background: #FDF4FF; border-left-color: #D946EF;">
+                        <h4 style="color: #A21CAF;">💡 El Grafo de Escena (Scene Graph)</h4>
+                        <p>Es una estructura de árbol. Los objetos pueden tener hijos. Si mueves al padre, los hijos se
+                            mueven con él.</p>
+                        <pre
+                            style="background: transparent; color: #374151; padding: 0; border: none; margin-top: 0.5rem;">
+Universo (Scene)
+ └── Sol (Mesh)
+      └── Tierra Pivot (Object3D)
+           └── Tierra (Mesh)
+                └── Luna (Mesh)</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPLEMENTACIÓN (LOS MÓDULOS) -->
+        <section id="practica" style="padding-top: 2rem;">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 2rem;">Laboratorios Prácticos</h2>
+            <div class="modules-grid">
+                <!-- MODULO 1 -->
+                <article class="card module-card">
+                    <span class="tech-badge">Canvas API</span>
+                    <span class="tech-badge">Física</span>
+                    <h3>1. Laboratorio 2D</h3>
+                    <p style="margin: 1rem 0; color: #6B7280;">Aplicación directa de `requestAnimationFrame`. Creación
+                        de simulaciones físicas básicas y sistemas de partículas.</p>
+                    <ul style="font-size: 0.9rem; color: #4B5563; margin-bottom: 1.5rem; padding-left: 1.2rem;">
+                        <li>Ciclo de renderizado</li>
+                        <li>Colisiones y Rebotes</li>
+                        <li>Efectos Visuales (Estelas)</li>
+                    </ul>
+                    <a href="module1.html" class="btn" style="width: 100%; text-align: center;">Entrar al
+                        Laboratorio</a>
+                </article>
+
+                <!-- MODULO 2 -->
+                <article class="card module-card">
+                    <span class="tech-badge">Visualización</span>
+                    <span class="tech-badge">Chart.js</span>
+                    <h3>2. Dashboards y Datos</h3>
+                    <p style="margin: 1rem 0; color: #6B7280;">Uso comercial de los gráficos. Renderizado de datos
+                        (Business Intelligence) y lógica condicional visual.</p>
+                    <ul style="font-size: 0.9rem; color: #4B5563; margin-bottom: 1.5rem; padding-left: 1.2rem;">
+                        <li>Gráficos desde cero (Algoritmos)</li>
+                        <li>Integración de Librerías</li>
+                        <li>Diseño Reactivo</li>
+                    </ul>
+                    <a href="module2.html" class="btn" style="width: 100%; text-align: center;">Ver Dashboards</a>
+                </article>
+
+                <!-- MODULO 3 -->
+                <article class="card module-card">
+                    <span class="tech-badge">WebGL</span>
+                    <span class="tech-badge">Three.js</span>
+                    <h3>3. Mundos 3D</h3>
+                    <p style="margin: 1rem 0; color: #6B7280;">Programación gráfica avanzada. Creación de una escena
+                        espacial con iluminación, materiales y jerarquías.</p>
+                    <ul style="font-size: 0.9rem; color: #4B5563; margin-bottom: 1.5rem; padding-left: 1.2rem;">
+                        <li>Cámaras y Escenas</li>
+                        <li>Shaders y Materiales</li>
+                        <li>Transformaciones 3D</li>
+                    </ul>
+                    <a href="module3.html" class="btn" style="width: 100%; text-align: center;">Explorar el Espacio</a>
+                </article>
+            </div>
+        </section>
+
+        <section id="setup" style="margin-top: 4rem; background: #F9FAFB; padding: 2rem; border-radius: 8px;">
+            <h3>🛠 Instrucciones de Instalación</h3>
+            <p>Para ejecutar este proyecto correctamente (especialmente los módulos ES6 de Three.js), necesitas un
+                servidor local.</p>
+            <div style="margin-top: 1rem;">
+                <strong>Opción A: VS Code (Recomendado)</strong>
+                <p>Instala la extensión 'Live Server' y da click en "Go Live".</p>
+            </div>
+            <div style="margin-top: 1rem;">
+                <strong>Opción B: Terminal Python</strong>
+                <pre
+                    style="margin-top: 0.5rem; background: #E5E7EB; border: none; color: #1F2937;">python3 -m http.server</pre>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Universidad Internacional del Ecuador (UIDE) | Interfaces y Multimedia</p>
+        </div>
+    </footer>
+</body>
+
+</html>

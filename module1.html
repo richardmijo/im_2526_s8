@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 1: Laboratorio de Física | Code & Play</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        canvas {
+            border: 1px solid #333;
+            background: #000;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="module1.html" class="active">1. Física 2D</a></li>
+                    <li><a href="module2.html">2. Dashboards</a></li>
+                    <li><a href="module3.html">3. WebGL 3D</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Hora 1: El Laboratorio de Física</h1>
+        <p>Entendiendo el ciclo de renderizado (Game Loop) y la manipulación de píxeles.</p>
+
+        <section id="bouncing-ball">
+            <h2>1. El "Rompe-Código": Pelota que Rebota</h2>
+            <p>El objetivo de este ejercicio es entender <code>requestAnimationFrame</code>. El código base crea una
+                pelota que rebota en las paredes.</p>
+
+            <div class="canvas-container">
+                <canvas id="ballCanvas" width="600" height="400"></canvas>
+            </div>
+
+            <div class="card" style="border-left: 5px solid #F59E0B;">
+                <h3>🔥 Reto: Efecto de Estela (Motion Blur)</h3>
+                <p>¿Cómo hacemos que la pelota deje un rastro? La clave está en cómo limpiamos el canvas.</p>
+                <p>En lugar de borrar todo con <code>clearRect</code>, pintamos un rectángulo semitransparente encima.
+                </p>
+
+                <pre><code class="language-javascript">// Bucle de animación (Game Loop)
+function animate() {
+    requestAnimationFrame(animate);
+
+    // TRUCO: En lugar de ctx.clearRect(0, 0, width, height);
+    // Usamos fillRect con transparencia para el efecto de estela
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; 
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ball.update();
+}</code></pre>
+            </div>
+        </section>
+
+        <section id="particles">
+            <h2>2. Sistemas de Partículas</h2>
+            <p>Usando arrays para manejar cientos de objetos a la vez. Intenta modificar la gravedad o el color para
+                simular <strong>Nieve</strong> o <strong>Fuego</strong>.</p>
+
+            <div class="canvas-container">
+                <canvas id="particleCanvas" width="600" height="400"></canvas>
+            </div>
+
+            <div class="card">
+                <h3>🧪 Experimento: Nieve vs. Fuego</h3>
+                <p>Para hacer nieve, las partículas deben caer (Y aumenta) y moverse ligeramente en X.</p>
+                <p>Para hacer fuego, las partículas deben subir (Y disminuye) y desvanecerse (alpha baja).</p>
+
+                <pre><code class="language-javascript">class Particle {
+    update() {
+        // Nieve
+        this.y += this.speed; 
+        this.x += Math.sin(this.angle); // Efecto oscilación
+        
+        // Fuego
+        // this.y -= this.speed;
+        // this.opacity -= 0.01;
+    }
+}</code></pre>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/lab_physics.js"></script>
+</body>
+
+</html>
